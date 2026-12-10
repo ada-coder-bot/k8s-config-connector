@@ -32,6 +32,7 @@
 // proto.service: google.cloud.compute.v1.Firewalls
 // proto.service: google.cloud.compute.v1.Projects
 // proto.service: google.cloud.compute.v1.CrossSiteNetworks
+// proto.service: google.cloud.compute.v1.WireGroups
 
 package compute
 
@@ -576,6 +577,18 @@ func (m *gcpClient) newCrossSiteNetworksClient(ctx context.Context) (*compute.Cr
 	client, err := compute.NewCrossSiteNetworksRESTClient(ctx, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("building compute CrossSiteNetworks client: %w", err)
+	}
+	return client, err
+}
+
+func (m *gcpClient) newWireGroupsClient(ctx context.Context) (*compute.WireGroupsClient, error) {
+	opts, err := m.config.RESTClientOptions()
+	if err != nil {
+		return nil, err
+	}
+	client, err := compute.NewWireGroupsRESTClient(ctx, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("building compute WireGroups client: %w", err)
 	}
 	return client, err
 }

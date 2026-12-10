@@ -884,4 +884,17 @@
   - Verified `apis/compute/generate.sh` idempotency.
   - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...` passed cleanly.
 
+### [2026-12-10] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeWireGroup
+- **Context**: Implemented direct controller, round-trip KRM fuzzer, and real-GCP recorded E2E fixtures for `ComputeWireGroup` (issue #17672) following Greenfield Step 2 (`generated/SKILL.md`).
+- **Implementation & Learnings**:
+  1. Generated direct controller scaffolding and round-trip fuzzer via `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`.
+  2. Compute Engine API client uses `WireGroupsClient` (`gcp.NewWireGroupsRESTClient`) with `Get`, `Insert`, `Patch`, and `Delete` methods. Added `newWireGroupsClient` to `pkg/controller/direct/compute/client.go`.
+  3. Registered `ComputeWireGroup` in `pkg/controller/resourceconfig/static_config.go` with `DefaultController: k8s.ReconcilerTypeDirect`.
+  4. Verified fuzzer round-trip (`FOCUS=ComputeWireGroup go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`) across both Spec and Status.
+  5. Created minimal and maximal E2E fixtures under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computewiregroup/` referencing `ComputeCrossSiteNetwork` in `dependencies.yaml`.
+  6. Real GCP empirical discovery: The Compute Engine API requires `wireProperties.bandwidthUnmetered` to be non-zero when creating a WireGroup (`Bandwidth unmetered must be nonzero.`). Configured `wireProperties.bandwidthUnmetered` in both minimal and maximal fixtures.
+  7. Recorded golden files against live GCP (`cnrm-barni-4`) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both `computewiregroup-minimal` and `computewiregroup-maximal` passed all 7/7 automated HTTP lifecycle validation checks (`_http_report.md`).
+  8. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and verified all tests pass across `apis/compute/...`, `pkg/controller/direct/compute/...`, `tests/apichecks/...`, and `pkg/gcpurls/...`.
+
+
 
