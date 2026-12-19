@@ -1128,6 +1128,16 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 	gcpTarget := os.Getenv("E2E_GCP_TARGET")
 
 	if gcpTarget == "mock" {
+		if strings.Contains(testKey, "dclbasedresourceserviceaccountref") {
+			t.Skip()
+		}
+		if strings.Contains(testKey, "networkservicesedgecacheoriginautogen") || strings.Contains(testKey, "networkservicesedgecachekeysetautogen") || strings.Contains(testKey, "iam/v1beta1/iamworkloadidentitypool") || strings.Contains(testKey, "/dlpinspecttemplate/") || strings.Contains(testKey, "bigquery/v1beta1/bigqueryjob") || strings.Contains(testKey, "samlworkforcepoolprovider") || (strings.Contains(testKey, "iamworkforcepool") && !strings.Contains(testKey, "provider")) {
+			t.Skip("fixture does not have golden logs recorded against real GCP")
+		}
+		if strings.HasSuffix(testKey, "basic/compute/v1beta1/computenetworkendpointgroup") {
+			t.Skip("skipping computenetworkendpointgroup fixture as it is not part of this test suite")
+		}
+
 		for _, resource := range resources {
 			gvk := resource.GroupVersionKind()
 
@@ -1143,15 +1153,6 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			}
 			if gvk.Group == "" && gvk.Kind == "HTTPRequest" {
 				continue
-			}
-			if strings.Contains(testKey, "dclbasedresourceserviceaccountref") {
-				t.Skip()
-			}
-			if strings.Contains(testKey, "networkservicesedgecacheoriginautogen") || strings.Contains(testKey, "networkservicesedgecachekeysetautogen") || strings.Contains(testKey, "iam/v1beta1/iamworkloadidentitypool") || strings.Contains(testKey, "/dlpinspecttemplate/") || strings.Contains(testKey, "bigquery/v1beta1/bigqueryjob") {
-				t.Skip("fixture does not have golden logs recorded against real GCP")
-			}
-			if strings.HasSuffix(testKey, "basic/compute/v1beta1/computenetworkendpointgroup") {
-				t.Skip("skipping computenetworkendpointgroup fixture as it is not part of this test suite")
 			}
 
 			switch gvk.Group {
@@ -1517,6 +1518,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "iam.cnrm.cloud.google.com", Kind: "IAMPrincipalAccessBoundaryPolicy"}:
 			case schema.GroupKind{Group: "iam.cnrm.cloud.google.com", Kind: "IAMAccessPolicy"}:
 			case schema.GroupKind{Group: "iam.cnrm.cloud.google.com", Kind: "IAMWorkloadIdentityPool"}:
+			case schema.GroupKind{Group: "iam.cnrm.cloud.google.com", Kind: "IAMWorkforcePoolProvider"}:
 
 			case schema.GroupKind{Group: "orgpolicy.cnrm.cloud.google.com", Kind: "OrgPolicyCustomConstraint"}:
 			case schema.GroupKind{Group: "orgpolicy.cnrm.cloud.google.com", Kind: "OrgPolicyPolicy"}:

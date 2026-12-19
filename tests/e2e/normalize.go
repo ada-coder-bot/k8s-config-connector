@@ -66,6 +66,9 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		// Includes resource versions, very volatile
 		annotations["cnrm.cloud.google.com/observed-secret-versions"] = "(removed)"
 	}
+	if annotations["cnrm.cloud.google.com/mutable-but-unreadable-fields"] != "" {
+		annotations["cnrm.cloud.google.com/mutable-but-unreadable-fields"] = "(removed)"
+	}
 	if annotations["test.cnrm.cloud.google.com/reconcile-cookie"] != "" {
 		// Deliberately volatile, ignore
 		annotations["test.cnrm.cloud.google.com/reconcile-cookie"] = "(removed)"
@@ -279,6 +282,10 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	if u.GroupVersionKind().Group == "iam.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "IAMServiceAccountKey" {
 		visitor.replacePaths[".status.privateKey"] = mockiam.DummyPrivateKey
 		visitor.replacePaths[".status.publicKey"] = mockiam.DummyPublicKeyData
+	}
+	if u.GroupVersionKind().Group == "iam.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "IAMWorkforcePoolProvider" {
+		visitor.replacePaths[".status.oidc.clientSecret.value.thumbprint"] = "00000000-0000-0000-0000-000000000001"
+		visitor.replacePaths[".status.extraAttributesOauth2Client.clientSecret.value.thumbprint"] = "00000000-0000-0000-0000-000000000001"
 	}
 
 	// Specific to KMS
