@@ -32,6 +32,7 @@ var allServices = []string{
 	"firebase.googleapis.com",
 	"firebasehosting.googleapis.com",
 	"healthcare.googleapis.com",
+	"identitytoolkit.googleapis.com",
 	"pubsub.googleapis.com",
 	"runtimeconfig.googleapis.com",
 	"storage.googleapis.com",
